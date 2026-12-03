@@ -1,0 +1,174 @@
+.home {
+  padding: 2rem;
+  background-color: #181818;
+  border-radius: 10px;
+}
+
+.home__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.home__header h2 {
+  margin: 0 0 0.35rem;
+  color: #ffffff;
+}
+
+.home__header p {
+  margin: 0;
+  color: #b3b3b3;
+}
+
+.home__count {
+  font-size: 0.85rem;
+  color: #b3b3b3;
+  background-color: #242424;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.home__filters {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.home__search,
+.home__select {
+  background-color: #242424;
+  color: #ffffff;
+  border: 1px solid #333333;
+  border-radius: 6px;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.95rem;
+}
+
+.home__search {
+  flex: 1;
+  min-width: 0;
+}
+
+.home__empty {
+  color: #b3b3b3;
+  text-align: center;
+  padding: 2rem 0;
+}
+
+.song-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 1rem;
+}
+
+.song-card {
+  background-color: #202020;
+  border: 1px solid #2c2c2c;
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.song-card:hover {
+  background-color: #282828;
+}
+
+.song-card--active {
+  border-color: #1db954;
+}
+
+.song-card__cover {
+  height: 110px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.song-card__title {
+  margin: 0;
+  font-size: 1rem;
+  color: #ffffff;
+}
+
+.song-card__artist {
+  margin: 0.25rem 0;
+  font-size: 0.88rem;
+  color: #b3b3b3;
+}
+
+.song-card__meta {
+  margin: 0;
+  font-size: 0.78rem;
+  color: #8c8c8c;
+}
+
+.song-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.btn-primary,
+.btn-secondary {
+  flex: 1;
+  min-width: 100px;
+  border: none;
+  border-radius: 999px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background-color: #1db954;
+  color: #000000;
+}
+
+.btn-primary:hover {
+  background-color: #1ed760;
+}
+
+.btn-secondary {
+  background-color: #2e2e2e;
+  color: #ffffff;
+}
+
+.btn-secondary:hover {
+  background-color: #3a3a3a;
+}
+
+.btn-secondary--saved {
+  border: 1px solid #1db954;
+  color: #1db954;
+}
+
+@media (max-width: 640px) {
+  .home {
+    padding: 1.25rem;
+  }
+
+  .home__filters {
+    flex-direction: column;
+  }
+
+  .home__search,
+  .home__select {
+    width: 100%;
+  }
+}
