@@ -5,8 +5,19 @@ const INITIAL_SONGS = [
     artist: 'M83',
     album: "Hurry Up, We're Dreaming",
     genre: 'Synthpop',
-    duration: '4:03',
+    duration: '0:27',
     accent: '#6366f1',
+    synth: {
+      bpm: 105,
+      chords: [
+        [60, 64, 67],
+        [57, 60, 64],
+        [53, 57, 60],
+        [55, 59, 62],
+      ],
+      bass: [48, 45, 41, 43],
+      melody: [76, 79, 84, 79, 76, 79, 83, 79],
+    },
   },
   {
     id: 2,
@@ -14,8 +25,19 @@ const INITIAL_SONGS = [
     artist: 'Daft Punk ft. Julian Casablancas',
     album: 'Random Access Memories',
     genre: 'Electrónica',
-    duration: '5:37',
+    duration: '0:24',
     accent: '#ec4899',
+    synth: {
+      bpm: 118,
+      chords: [
+        [58, 62, 65],
+        [55, 58, 62],
+        [60, 63, 67],
+        [53, 57, 60],
+      ],
+      bass: [46, 43, 48, 41],
+      melody: [74, 77, 79, 77, 74, 72, 74, 77],
+    },
   },
   {
     id: 3,
@@ -23,8 +45,19 @@ const INITIAL_SONGS = [
     artist: 'The Weeknd',
     album: 'After Hours',
     genre: 'Pop',
-    duration: '3:20',
+    duration: '0:23',
     accent: '#ef4444',
+    synth: {
+      bpm: 128,
+      chords: [
+        [53, 56, 60],
+        [60, 63, 67],
+        [58, 62, 65],
+        [56, 60, 63],
+      ],
+      bass: [41, 48, 46, 44],
+      melody: [77, 77, 75, 77, 79, 72, 75, 77],
+    },
   },
   {
     id: 4,
@@ -32,8 +65,19 @@ const INITIAL_SONGS = [
     artist: 'Tame Impala',
     album: 'Currents',
     genre: 'Indie',
-    duration: '3:36',
+    duration: '0:25',
     accent: '#a855f7',
+    synth: {
+      bpm: 117,
+      chords: [
+        [61, 64, 68],
+        [59, 63, 66],
+        [57, 61, 64],
+        [56, 59, 63],
+      ],
+      bass: [49, 47, 45, 44],
+      melody: [73, 76, 78, 80, 78, 76, 75, 73],
+    },
   },
   {
     id: 5,
@@ -41,8 +85,19 @@ const INITIAL_SONGS = [
     artist: 'Dua Lipa',
     album: 'Future Nostalgia',
     genre: 'Pop',
-    duration: '3:23',
+    duration: '0:28',
     accent: '#3b82f6',
+    synth: {
+      bpm: 103,
+      chords: [
+        [59, 62, 66],
+        [54, 57, 61],
+        [55, 59, 62],
+        [59, 62, 66],
+      ],
+      bass: [47, 42, 43, 47],
+      melody: [74, 78, 81, 78, 74, 73, 74, 78],
+    },
   },
   {
     id: 6,
@@ -50,8 +105,19 @@ const INITIAL_SONGS = [
     artist: 'Arctic Monkeys',
     album: 'AM',
     genre: 'Rock',
-    duration: '4:32',
+    duration: '0:30',
     accent: '#14b8a6',
+    synth: {
+      bpm: 85,
+      chords: [
+        [55, 58, 62],
+        [53, 57, 60],
+        [51, 55, 58],
+        [50, 54, 57],
+      ],
+      bass: [43, 41, 39, 38],
+      melody: [67, 70, 74, 70, 67, 65, 67, 62],
+    },
   },
 ];
 
