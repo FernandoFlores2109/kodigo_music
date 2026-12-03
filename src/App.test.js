@@ -1,10 +1,12 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
 
 beforeEach(() => {
   localStorage.clear();
   window.location.hash = '#/';
+  HTMLMediaElement.prototype.play = jest.fn(() => Promise.resolve());
+  HTMLMediaElement.prototype.pause = jest.fn();
 });
 
 test('navigates between Inicio, Biblioteca, and Registrarse routes', () => {
@@ -22,7 +24,7 @@ test('navigates between Inicio, Biblioteca, and Registrarse routes', () => {
   expect(screen.getByRole('heading', { name: 'Inicio' })).toBeInTheDocument();
 });
 
-test('filters songs, updates library, and toggles playback state', () => {
+test('filters songs, updates library, and renders player with progress bar', () => {
   render(<App />);
 
   const searchInput = screen.getByLabelText('Buscar canciones');
@@ -35,6 +37,14 @@ test('filters songs, updates library, and toggles playback state', () => {
   expect(within(playerBar).getByText('Levitating')).toBeInTheDocument();
   expect(document.title).toContain('Levitating');
 
+  const progressSlider = within(playerBar).getByLabelText('Progreso de reproducción');
+  expect(progressSlider).toBeInTheDocument();
+  fireEvent.change(progressSlider, { target: { value: '10' } });
+  expect(within(playerBar).getByText('0:10')).toBeInTheDocument();
+
+  expect(within(playerBar).getByLabelText('Volumen')).toBeInTheDocument();
+  expect(within(playerBar).getByRole('button', { name: 'Siguiente canción' })).toBeInTheDocument();
+
   userEvent.click(screen.getByRole('button', { name: '+ Biblioteca' }));
   userEvent.click(screen.getByRole('link', { name: 'Biblioteca' }));
   expect(within(screen.getByRole('main')).getByText('Levitating')).toBeInTheDocument();
@@ -45,7 +55,6 @@ test('validates registration form and prevents submitting empty fields', () => {
 
   userEvent.click(screen.getByRole('link', { name: 'Registrarse' }));
 
-  // Intentar enviar formulario vacío
   userEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
 
   expect(screen.getByText('El nombre es obligatorio.')).toBeInTheDocument();
@@ -55,7 +64,6 @@ test('validates registration form and prevents submitting empty fields', () => {
   expect(screen.getByText('Selecciona un plan.')).toBeInTheDocument();
   expect(screen.getByText('Debes aceptar los términos y condiciones.')).toBeInTheDocument();
 
-  // Completar campos correctamente
   userEvent.type(screen.getByLabelText('Nombre completo'), 'Carlos Ruiz');
   userEvent.type(screen.getByLabelText('Correo electrónico'), 'carlos@ejemplo.com');
   userEvent.type(screen.getByLabelText('Contraseña'), 'secreto123');
