@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import './App.css';
 import Navbar from './components/Navbar/Navbar';
@@ -6,11 +6,12 @@ import Home from './components/Home/Home';
 import Playlist from './components/Playlist/Playlist';
 import Formulario from './components/Formulario/Formulario';
 import INITIAL_SONGS from './data/songs';
+import { DEFAULT_SEARCH_TERM, searchItunesSongs } from './services/musicApi';
 import { formatTime, getSongAudioUrl } from './utils/audioEngine';
 
-const LIBRARY_STORAGE_KEY = 'kodigo_music_library';
+const LIBRARY_STORAGE_KEY = 'kodigo_music_library_songs';
 
-function getInitialLibraryIds() {
+function getInitialLibrarySongs() {
   try {
     const saved = localStorage.getItem(LIBRARY_STORAGE_KEY);
     if (saved) {
@@ -22,7 +23,7 @@ function getInitialLibraryIds() {
   } catch {
     // Si localStorage no está disponible, se usa la lista por defecto
   }
-  return [1, 3];
+  return INITIAL_SONGS.slice(0, 2);
 }
 
 function parseDurationLabel(label) {
@@ -35,8 +36,11 @@ function parseDurationLabel(label) {
 
 function App() {
   const [songs, setSongs] = useState([]);
-  const [libraryIds, setLibraryIds] = useState(getInitialLibraryIds);
-  const [currentSongId, setCurrentSongId] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [apiError, setApiError] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [librarySongs, setLibrarySongs] = useState(getInitialLibrarySongs);
+  const [currentSong, setCurrentSong] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -45,19 +49,62 @@ function App() {
 
   const audioRef = useRef(null);
 
-  useEffect(() => {
-    setSongs(INITIAL_SONGS);
+  const loadSongs = useCallback(async (query, signal) => {
+    setIsLoading(true);
+    setApiError('');
+
+    try {
+      const results = await searchItunesSongs(query || DEFAULT_SEARCH_TERM, {
+        signal,
+      });
+      if (!signal?.aborted) {
+        setSongs(results);
+      }
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        return;
+      }
+      setApiError(
+        'No se pudo conectar con iTunes Search. Mostrando catálogo local de respaldo.'
+      );
+      const q = query.trim().toLowerCase();
+      const fallback = q
+        ? INITIAL_SONGS.filter(
+            (song) =>
+              song.title.toLowerCase().includes(q) ||
+              song.artist.toLowerCase().includes(q) ||
+              song.album.toLowerCase().includes(q)
+          )
+        : INITIAL_SONGS;
+      setSongs(fallback);
+    } finally {
+      if (!signal?.aborted) {
+        setIsLoading(false);
+      }
+    }
   }, []);
 
   useEffect(() => {
+    const controller = new AbortController();
+    const delay = searchQuery.trim() ? 350 : 0;
+
+    const timer = setTimeout(() => {
+      loadSongs(searchQuery, controller.signal);
+    }, delay);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchQuery, loadSongs]);
+
+  useEffect(() => {
     try {
-      localStorage.setItem(LIBRARY_STORAGE_KEY, JSON.stringify(libraryIds));
+      localStorage.setItem(LIBRARY_STORAGE_KEY, JSON.stringify(librarySongs));
     } catch {
       // Ignorar errores de almacenamiento
     }
-  }, [libraryIds]);
-
-  const currentSong = songs.find((song) => song.id === currentSongId) || null;
+  }, [librarySongs]);
 
   useEffect(() => {
     if (currentSong && isPlaying) {
@@ -81,7 +128,7 @@ function App() {
     const audio = audioRef.current;
     const audioUrl = getSongAudioUrl(song);
 
-    setCurrentSongId(song.id);
+    setCurrentSong(song);
     setCurrentTime(0);
     setDuration(parseDurationLabel(song.duration));
     setIsPlaying(true);
@@ -101,16 +148,20 @@ function App() {
     }
   };
 
-  const handleTogglePlay = (songId) => {
-    if (currentSongId === songId) {
+  const handleTogglePlay = (song) => {
+    if (!song) {
+      return;
+    }
+
+    if (currentSong && currentSong.id === song.id) {
       const nextPlaying = !isPlaying;
       setIsPlaying(nextPlaying);
 
       const audio = audioRef.current;
       if (audio) {
         if (nextPlaying) {
-          if (!audio.src && currentSong) {
-            const audioUrl = getSongAudioUrl(currentSong);
+          if (!audio.src) {
+            const audioUrl = getSongAudioUrl(song);
             if (audioUrl) {
               audio.src = audioUrl;
             }
@@ -128,20 +179,22 @@ function App() {
       return;
     }
 
-    const targetSong = songs.find((song) => song.id === songId);
-    playSongObject(targetSong);
+    playSongObject(song);
   };
 
   const handleStepSong = (direction) => {
-    if (songs.length === 0) {
+    const activeList = songs.length > 0 ? songs : librarySongs;
+    if (activeList.length === 0) {
       return;
     }
-    const currentIndex = songs.findIndex((song) => song.id === currentSongId);
+    const currentIndex = activeList.findIndex(
+      (song) => currentSong && song.id === currentSong.id
+    );
     const nextIndex =
       currentIndex === -1
         ? 0
-        : (currentIndex + direction + songs.length) % songs.length;
-    playSongObject(songs[nextIndex]);
+        : (currentIndex + direction + activeList.length) % activeList.length;
+    playSongObject(activeList[nextIndex]);
   };
 
   const handleSeek = (e) => {
@@ -152,15 +205,19 @@ function App() {
     }
   };
 
-  const handleToggleLibrary = (songId) => {
-    setLibraryIds((prev) =>
-      prev.includes(songId)
-        ? prev.filter((id) => id !== songId)
-        : [...prev, songId]
-    );
+  const handleToggleLibrary = (song) => {
+    if (!song) {
+      return;
+    }
+    setLibrarySongs((prev) => {
+      const exists = prev.some((item) => item.id === song.id);
+      return exists
+        ? prev.filter((item) => item.id !== song.id)
+        : [...prev, song];
+    });
   };
 
-  const librarySongs = songs.filter((song) => libraryIds.includes(song.id));
+  const libraryIds = librarySongs.map((song) => song.id);
   const effectiveDuration =
     duration || (currentSong ? parseDurationLabel(currentSong.duration) : 0);
   const progressPercent =
@@ -179,8 +236,12 @@ function App() {
               element={
                 <Home
                   songs={songs}
+                  isLoading={isLoading}
+                  apiError={apiError}
+                  searchQuery={searchQuery}
+                  onSearchChange={setSearchQuery}
                   libraryIds={libraryIds}
-                  currentSongId={currentSongId}
+                  currentSongId={currentSong?.id ?? null}
                   isPlaying={isPlaying}
                   onTogglePlay={handleTogglePlay}
                   onToggleLibrary={handleToggleLibrary}
@@ -192,7 +253,7 @@ function App() {
               element={
                 <Playlist
                   songs={librarySongs}
-                  currentSongId={currentSongId}
+                  currentSongId={currentSong?.id ?? null}
                   isPlaying={isPlaying}
                   onTogglePlay={handleTogglePlay}
                   onRemoveFromLibrary={handleToggleLibrary}
@@ -232,9 +293,17 @@ function App() {
               <span
                 className="player-bar__cover"
                 style={{ backgroundColor: currentSong.accent }}
-                aria-hidden="true"
+                aria-hidden={!currentSong.coverUrl}
               >
-                ♪
+                {currentSong.coverUrl ? (
+                  <img
+                    src={currentSong.coverUrl}
+                    alt={`Portada de ${currentSong.title}`}
+                    className="player-bar__cover-img"
+                  />
+                ) : (
+                  '♪'
+                )}
               </span>
               <div>
                 <p className="player-bar__title">{currentSong.title}</p>
@@ -255,7 +324,7 @@ function App() {
                 <button
                   type="button"
                   className="player-bar__button"
-                  onClick={() => handleTogglePlay(currentSong.id)}
+                  onClick={() => handleTogglePlay(currentSong)}
                 >
                   {isPlaying ? 'Pausar' : 'Reproducir'}
                 </button>

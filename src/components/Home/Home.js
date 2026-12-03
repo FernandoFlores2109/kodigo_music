@@ -1,42 +1,47 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './Home.css';
 
 function Home({
   songs = [],
+  isLoading = false,
+  apiError = '',
+  searchQuery = '',
+  onSearchChange,
   libraryIds = [],
   currentSongId,
   isPlaying,
   onTogglePlay,
   onToggleLibrary,
 }) {
-  const [searchTerm, setSearchTerm] = useState('');
   const [selectedGenre, setSelectedGenre] = useState('Todos');
 
-  const genres = ['Todos', ...new Set(songs.map((song) => song.genre))];
+  const genres = useMemo(
+    () => ['Todos', ...new Set(songs.map((song) => song.genre))],
+    [songs]
+  );
 
-  const filteredSongs = songs.filter((song) => {
-    const query = searchTerm.trim().toLowerCase();
-    const matchesSearch =
-      !query ||
-      song.title.toLowerCase().includes(query) ||
-      song.artist.toLowerCase().includes(query) ||
-      song.album.toLowerCase().includes(query);
+  useEffect(() => {
+    if (selectedGenre !== 'Todos' && !genres.includes(selectedGenre)) {
+      setSelectedGenre('Todos');
+    }
+  }, [genres, selectedGenre]);
 
-    const matchesGenre =
-      selectedGenre === 'Todos' || song.genre === selectedGenre;
-
-    return matchesSearch && matchesGenre;
-  });
+  const filteredSongs = songs.filter(
+    (song) => selectedGenre === 'Todos' || song.genre === selectedGenre
+  );
 
   return (
     <section className="home">
       <div className="home__header">
         <div>
           <h2>Inicio</h2>
-          <p>Explora el catálogo y agrega canciones a tu biblioteca.</p>
+          <p>
+            Busca artistas o canciones reales con iTunes Search y escucha adelantos de 30s.
+          </p>
         </div>
         <span className="home__count">
-          {filteredSongs.length} {filteredSongs.length === 1 ? 'canción' : 'canciones'}
+          {filteredSongs.length}{' '}
+          {filteredSongs.length === 1 ? 'canción' : 'canciones'}
         </span>
       </div>
 
@@ -44,10 +49,10 @@ function Home({
         <input
           type="search"
           className="home__search"
-          placeholder="Buscar por canción, artista o álbum..."
+          placeholder="Buscar artista, canción o álbum en iTunes..."
           aria-label="Buscar canciones"
-          value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          value={searchQuery}
+          onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
         />
         <select
           className="home__select"
@@ -63,9 +68,19 @@ function Home({
         </select>
       </div>
 
-      {filteredSongs.length === 0 ? (
+      {apiError && (
+        <p className="home__notice" role="status">
+          {apiError}
+        </p>
+      )}
+
+      {isLoading ? (
+        <p className="home__empty" role="status">
+          Buscando canciones en iTunes...
+        </p>
+      ) : filteredSongs.length === 0 ? (
         <p className="home__empty">
-          No se encontraron canciones con ese filtro.
+          No se encontraron canciones para esa búsqueda.
         </p>
       ) : (
         <ul className="song-grid">
@@ -81,9 +96,18 @@ function Home({
                 <div
                   className="song-card__cover"
                   style={{ backgroundColor: song.accent }}
-                  aria-hidden="true"
+                  aria-hidden={!song.coverUrl}
                 >
-                  <span>♪</span>
+                  {song.coverUrl ? (
+                    <img
+                      src={song.coverUrl}
+                      alt={`Portada de ${song.title}`}
+                      className="song-card__cover-img"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span>♪</span>
+                  )}
                 </div>
                 <div className="song-card__body">
                   <h3 className="song-card__title">{song.title}</h3>
@@ -96,14 +120,14 @@ function Home({
                   <button
                     type="button"
                     className="btn-primary"
-                    onClick={() => onTogglePlay(song.id)}
+                    onClick={() => onTogglePlay(song)}
                   >
                     {isCurrent && isPlaying ? 'Pausar' : 'Reproducir'}
                   </button>
                   <button
                     type="button"
                     className={`btn-secondary ${isSaved ? 'btn-secondary--saved' : ''}`}
-                    onClick={() => onToggleLibrary(song.id)}
+                    onClick={() => onToggleLibrary(song)}
                   >
                     {isSaved ? 'En biblioteca' : '+ Biblioteca'}
                   </button>
