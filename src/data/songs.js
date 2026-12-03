@@ -1,0 +1,58 @@
+const INITIAL_SONGS = [
+  {
+    id: 1,
+    title: 'Midnight City',
+    artist: 'M83',
+    album: "Hurry Up, We're Dreaming",
+    genre: 'Synthpop',
+    duration: '4:03',
+    accent: '#6366f1',
+  },
+  {
+    id: 2,
+    title: 'Instant Crush',
+    artist: 'Daft Punk ft. Julian Casablancas',
+    album: 'Random Access Memories',
+    genre: 'Electrónica',
+    duration: '5:37',
+    accent: '#ec4899',
+  },
+  {
+    id: 3,
+    title: 'Blinding Lights',
+    artist: 'The Weeknd',
+    album: 'After Hours',
+    genre: 'Pop',
+    duration: '3:20',
+    accent: '#ef4444',
+  },
+  {
+    id: 4,
+    title: 'The Less I Know the Better',
+    artist: 'Tame Impala',
+    album: 'Currents',
+    genre: 'Indie',
+    duration: '3:36',
+    accent: '#a855f7',
+  },
+  {
+    id: 5,
+    title: 'Levitating',
+    artist: 'Dua Lipa',
+    album: 'Future Nostalgia',
+    genre: 'Pop',
+    duration: '3:23',
+    accent: '#3b82f6',
+  },
+  {
+    id: 6,
+    title: 'Do I Wanna Know?',
+    artist: 'Arctic Monkeys',
+    album: 'AM',
+    genre: 'Rock',
+    duration: '4:32',
+    accent: '#14b8a6',
+  },
+];
+
+export default INITIAL_SONGS;
