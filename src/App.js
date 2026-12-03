@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import './App.css';
 import Navbar from './components/Navbar/Navbar';
 import Home from './components/Home/Home';
@@ -73,7 +73,7 @@ function App() {
   const librarySongs = songs.filter((song) => libraryIds.includes(song.id));
 
   return (
-    <BrowserRouter>
+    <HashRouter>
       <div className="App">
         <Navbar registeredUser={registeredUser} />
         <main className="App-main">
@@ -147,7 +147,7 @@ function App() {
           </footer>
         )}
       </div>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
 
