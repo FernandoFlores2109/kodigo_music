@@ -43,9 +43,18 @@ function Playlist({
                   <span
                     className="playlist__cover"
                     style={{ backgroundColor: song.accent }}
-                    aria-hidden="true"
+                    aria-hidden={!song.coverUrl}
                   >
-                    ♪
+                    {song.coverUrl ? (
+                      <img
+                        src={song.coverUrl}
+                        alt={`Portada de ${song.title}`}
+                        className="playlist__cover-img"
+                        loading="lazy"
+                      />
+                    ) : (
+                      '♪'
+                    )}
                   </span>
                   <div>
                     <p className="playlist__title">{song.title}</p>
@@ -60,14 +69,14 @@ function Playlist({
                   <button
                     type="button"
                     className="playlist__play-btn"
-                    onClick={() => onTogglePlay(song.id)}
+                    onClick={() => onTogglePlay(song)}
                   >
                     {isCurrent && isPlaying ? 'Pausar' : 'Reproducir'}
                   </button>
                   <button
                     type="button"
                     className="playlist__remove-btn"
-                    onClick={() => onRemoveFromLibrary(song.id)}
+                    onClick={() => onRemoveFromLibrary(song)}
                   >
                     Quitar
                   </button>
