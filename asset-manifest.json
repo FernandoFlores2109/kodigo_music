@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/kodigo_music/static/css/main.dfd6e958.css",
+    "main.js": "/kodigo_music/static/js/main.98ed80bb.js",
+    "static/js/453.2be53b5c.chunk.js": "/kodigo_music/static/js/453.2be53b5c.chunk.js",
+    "index.html": "/kodigo_music/index.html",
+    "main.dfd6e958.css.map": "/kodigo_music/static/css/main.dfd6e958.css.map",
+    "main.98ed80bb.js.map": "/kodigo_music/static/js/main.98ed80bb.js.map",
+    "453.2be53b5c.chunk.js.map": "/kodigo_music/static/js/453.2be53b5c.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.dfd6e958.css",
+    "static/js/main.98ed80bb.js"
+  ]
+}
