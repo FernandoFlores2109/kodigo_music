@@ -4,7 +4,7 @@ import App from './App';
 
 beforeEach(() => {
   localStorage.clear();
-  window.history.pushState({}, '', '/');
+  window.location.hash = '#/';
 });
 
 test('navigates between Inicio, Biblioteca, and Registrarse routes', () => {
